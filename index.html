@@ -5000,9 +5000,9 @@ applyTheme();applyDayColor();plEnsureWeek();applyPhotoTicks();(()=>{let u=null;t
  #bugbox button{padding:13px;border-radius:12px;border:0;font-weight:900}
  #bugsend{background:#ea580c;color:#fff;flex:1}#bugclose{background:#26262b;color:#fff}
  #bugprev{max-width:100%;border-radius:12px;display:none;margin-bottom:12px}
- .testtag{position:fixed;left:10px;bottom:92px;z-index:9997;background:#000;color:#fb923c;border:1px solid #ea580c;border-radius:999px;padding:5px 9px;font:800 12px system-ui}`;
+ .testtag{display:block;width:fit-content;max-width:100%;margin:0 0 6px auto;background:#000;color:#fb923c;border:1px solid #ea580c;border-radius:999px;padding:2px 8px;font:800 10px/1.3 system-ui;white-space:nowrap;cursor:pointer;min-height:0;box-shadow:none}`;
  document.head.appendChild(css);
- const tag=document.createElement('div');tag.className='testtag';tag.textContent='SALES TEST · dữ liệu mẫu';
+ const tag=document.createElement('button');tag.type='button';tag.className='testtag';tag.textContent='TEST';tag.title='Thông tin bản test';tag.setAttribute('aria-expanded','false');tag.onclick=()=>{const open=tag.getAttribute('aria-expanded')==='true';tag.textContent=open?'TEST':'SALES TEST · dữ liệu mẫu';tag.setAttribute('aria-expanded',String(!open))};
  const fab=document.createElement('button');fab.id='bugfab';fab.textContent='Báo lỗi';
  const ov=document.createElement('div');ov.id='bugov';
  ov.innerHTML=`<div id="bugbox"><h2 style="margin:0 0 4px">Báo lỗi</h2><div style="color:#aaa;margin-bottom:12px">Gửi kèm ảnh chụp màn hình để chủ app kiểm tra.</div>
@@ -5011,7 +5011,7 @@ applyTheme();applyDayColor();plEnsureWeek();applyPhotoTicks();(()=>{let u=null;t
  <label>Ảnh chụp màn hình</label><input id="bugimg" type="file" accept="image/*"><img id="bugprev" alt="Ảnh xem trước">
  <div id="bugmsg" style="color:#fb923c;min-height:22px;margin-bottom:8px"></div>
  <div style="display:flex;gap:10px"><button id="bugclose">Đóng</button><button id="bugsend">Gửi báo lỗi</button></div></div>`;
- document.body.append(tag,fab,ov);
+ document.body.prepend(tag);document.body.append(fab,ov);
  const $=id=>document.getElementById(id);
  try{$('bugname').value=localStorage.getItem('sales-test-name')||''}catch(e){}
  fab.onclick=()=>{ov.style.display='flex'};
