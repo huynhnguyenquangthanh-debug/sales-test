@@ -1,4 +1,4 @@
-const C='sales-test-v361-3';
+const C='sales-test-v361-4';
 const ASSETS=['.','index.html','admin.html','manifest.webmanifest','icon-192.png','icon-v3.png','form-trong.xlsx','css/fonts.css','js/xlsx.full.min.js'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(C).then(c=>c.addAll(ASSETS)).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==C).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
