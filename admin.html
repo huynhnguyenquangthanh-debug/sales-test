@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Lỗi đã nhận — SALES TEST</title><meta name="theme-color" content="#0a0a0b"><link rel="icon" href="icon-192.png">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0a0a0b;color:#fff;font-family:system-ui;padding:18px}
+.wrap{max-width:760px;margin:auto}h1{margin:0}.sub{color:#aaa;margin:6px 0 16px}
+.card{background:#17171a;border:1px solid #26262b;border-radius:16px;padding:16px;margin:12px 0}
+input{width:100%;padding:13px;margin:6px 0 12px;border-radius:12px;border:1px solid #333;background:#000;color:#fff;font-size:16px}
+button{padding:12px 16px;border:0;border-radius:12px;background:#ea580c;color:#fff;font-weight:900}
+button.ghost{background:#26262b}.row{display:flex;gap:10px;flex-wrap:wrap}.meta{color:#aaa;font-size:14px}
+img{max-width:100%;border-radius:12px;margin-top:10px}.fixed{opacity:.55}.chip{background:#2a1608;color:#fb923c;border:1px solid #ea580c;border-radius:999px;padding:4px 9px;font-weight:800;font-size:13px}
+</style></head><body><div class="wrap">
+<h1>Lỗi đã nhận</h1><div class="sub">SALES TEST · chỉ chủ app đăng nhập mới xem được</div>
+<div id="login" class="card">
+ <label>Email chủ app</label><input id="email" type="email" autocomplete="username">
+ <label>Mật khẩu</label><input id="pass" type="password" autocomplete="current-password">
+ <button id="btnlogin">Đăng nhập</button><div id="msg" class="meta" style="margin-top:10px"></div>
+</div>
+<div id="app" style="display:none">
+ <div class="row"><button data-f="open">Chưa sửa</button><button class="ghost" data-f="fixed">Đã sửa</button><button class="ghost" data-f="all">Tất cả</button><button class="ghost" id="reload">Tải lại</button><button class="ghost" id="logout">Đăng xuất</button></div>
+ <div id="list"></div>
+</div></div>
+<script>
+const SB='https://gkchzzyaigmdwcawsbsu.supabase.co';
+const KEY='sb_publishable_UgsMeZkau7OHk2T-SdzgqQ_KQA_URPL';
+let auth=null,filter='open';
+try{auth=JSON.parse(sessionStorage.getItem('sales-test-admin')||'null')}catch(e){}
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+async function api(path,opt={}){
+ const r=await fetch(SB+path,{...opt,headers:{apikey:KEY,Authorization:'Bearer '+(auth?.access_token||KEY),'Content-Type':'application/json',...(opt.headers||{})}});
+ const t=await r.text();let j=null;try{j=t?JSON.parse(t):null}catch(e){}
+ if(!r.ok)throw new Error(j?.msg||j?.message||('HTTP '+r.status));return j;
+}
+async function signed(path){
+ try{const j=await api('/storage/v1/object/sign/bug-reports/'+encodeURIComponent(path),{method:'POST',body:JSON.stringify({expiresIn:3600})});
+ return SB+'/storage/v1'+j.signedURL}catch(e){return ''}
+}
+async function load(){
+ $('login').style.display='none';$('app').style.display='block';
+ const rows=await api('/rest/v1/bug_reports?select=*&order=created_at.desc');
+ const list=rows.filter(r=>filter==='all'||(filter==='fixed')===!!r.fixed);
+ if(!list.length){$('list').innerHTML='<div class="card">Chưa có lỗi nào.</div>';return}
+ $('list').innerHTML='';
+ for(const r of list){
+  const d=document.createElement('div');d.className='card'+(r.fixed?' fixed':'');
+  d.innerHTML=`<div class="row" style="justify-content:space-between"><b>${esc(r.tester)}</b><span class="chip">${r.fixed?'Đã sửa':'Chưa sửa'}</span></div>
+   <div class="meta">${new Date(r.created_at).toLocaleString('vi-VN')} · ${esc(r.screen||'')} · ${esc(r.app_version||'')}</div>
+   <p style="white-space:pre-wrap">${esc(r.description)}</p><div class="meta">${esc(r.device||'')}</div><div class="img"></div>
+   <div class="row" style="margin-top:12px"><button>${r.fixed?'Mở lại':'Đánh dấu Đã sửa'}</button></div>`;
+  d.querySelector('button').onclick=async()=>{
+   await api('/rest/v1/bug_reports?id=eq.'+r.id,{method:'PATCH',headers:{Prefer:'return=minimal'},body:JSON.stringify({fixed:!r.fixed,fixed_at:!r.fixed?new Date().toISOString():null})});
+   load();
+  };
+  $('list').appendChild(d);
+  if(r.image_path){const u=await signed(r.image_path);if(u)d.querySelector('.img').innerHTML=`<img src="${u}" alt="Ảnh báo lỗi">`}
+ }
+}
+$('btnlogin').onclick=async()=>{
+ $('msg').textContent='Đang đăng nhập…';
+ try{
+  const r=await fetch(SB+'/auth/v1/token?grant_type=password',{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},
+   body:JSON.stringify({email:$('email').value.trim(),password:$('pass').value})});
+  const j=await r.json();if(!r.ok)throw new Error(j.msg||j.error_description||'Đăng nhập không được');
+  if((j.user?.email||'').toLowerCase()!=='huynhnguyenquangthanh@gmail.com')throw new Error('Tài khoản này không phải chủ app');auth=j;sessionStorage.setItem('sales-test-admin',JSON.stringify(j));load();
+ }catch(e){$('msg').textContent=e.message}
+};
+document.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{filter=b.dataset.f;load()});
+$('reload').onclick=load;
+$('logout').onclick=()=>{auth=null;sessionStorage.removeItem('sales-test-admin');location.reload()};
+if(auth?.access_token)load().catch(()=>{$('app').style.display='none';$('login').style.display='block'});
+</script></body></html>
