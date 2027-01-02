@@ -1172,12 +1172,13 @@ body.kb .order-foot,body.pq-open .order-foot{bottom:10px}
 .hoso-st{flex:none;padding:4px 8px;border-radius:999px;font-size:11.5px;font-weight:900;background:var(--wa-bg);color:var(--wa);border:1px solid var(--ac)}
 .hoso-st.ok{background:#0f766e;color:#fff;border-color:#0f766e}.hoso-done{flex:none;min-height:34px;padding:5px 10px;border-radius:999px;font-size:12px;font-weight:900}
 .hoso-done.on{background:#0f766e;color:#fff;border-color:#0f766e}
-.ctv-thumbs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-top:10px}
-.ctv-thumb{min-width:0;border:1px solid var(--bd);border-radius:10px;padding:5px;background:var(--chip-bg)}
+.ctv-thumbs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-top:10px;align-items:stretch}
+.ctv-thumb{min-width:0;border:1px solid var(--bd);border-radius:10px;padding:5px;background:var(--chip-bg);display:flex;flex-direction:column;height:100%;box-sizing:border-box}
+.ctv-imgwrap{position:relative}.ctv-imgwrap img:not(.ok){display:none}.ctv-imgwrap:has(img.ok) .noimg{display:none}
 .ctv-thumb img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:7px;display:block;background:var(--bar-bg);cursor:zoom-in}
 .ctv-thumb .noimg{width:100%;aspect-ratio:4/3;border-radius:7px;display:grid;place-items:center;background:var(--bar-bg);color:var(--mu);font-size:20px;font-weight:900}
 .ctv-thumb b{display:block;font-size:10.5px;line-height:1.25;margin-top:5px;overflow-wrap:anywhere}.ctv-thumb small{display:block;font-size:9.5px;line-height:1.25;overflow-wrap:anywhere}
-.ctv-thumb button{width:100%;min-height:30px;padding:3px 2px;margin-top:5px;font-size:10.5px;border-radius:8px}
+.ctv-thumb button{width:100%;min-height:30px;padding:3px 2px;margin-top:auto;white-space:nowrap;font-size:10.5px;border-radius:8px}
 .ctv-lb{position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.92);display:flex;flex-direction:column;color:#fff;padding:calc(var(--sat,0px) + 10px) 10px calc(10px + env(safe-area-inset-bottom))}
 .ctv-lb-hd{display:flex;align-items:center;gap:8px;min-height:48px}.ctv-lb-hd b{flex:1;font-size:16px;overflow-wrap:anywhere}.ctv-lb-hd span{color:#fdba74;font-weight:800}
 .ctv-lb-body{flex:1;min-height:0;overflow:auto;display:grid;place-items:center}
@@ -2068,7 +2069,7 @@ function safeFileName(x){let t=String(x||'').normalize('NFC').replace(/[<>:"/\\|
 function ctvFolder(d){return 'HoSoCTV/'+safeFileName((d.stt?d.stt+' - ':'')+(d.pid?d.pid+' - ':'')+d.n)}
 function ctvImgs(c){const done=CTVIMG.filter(([k])=>ctvImgHas(c,k)).length;
  return `<details class="ctv-fold" id="ctvimgfold"><summary><span class="ctv-fold-t">3 · Ảnh hồ sơ</span><span class="ctv-count" id="ctvimgcount">${done}/${CTVIMG.length} ảnh</span></summary><small>Thêm ảnh CCCD/GPP/số tài khoản là tự quét trên máy, xác nhận mới điền · bấm ảnh để xem lớn</small>
- <div class="ctv-thumbs">${CTVIMG.map(([k,t])=>{const has=ctvImgHas(c,k),fn=ctvImgName(c,k);return `<div class="ctv-thumb">${has?`<img data-ctvthumb="${k}" data-ctvview="${k}" alt="${esc(t)}" onclick="event.stopPropagation();ctvImgView('${k}')">`:`<div class="noimg">＋</div>`}<b>${has?'✓ ':''}${t}</b><small id="ctvimg_${k}">${has?'Đã lưu: '+esc(fn||t):'Chưa có ảnh'}</small><button type="button" data-ctvimg="${k}" onclick="event.stopPropagation();ctvImgPick('${k}')">${has?'Thay ảnh':'Thêm ảnh'}</button></div>`}).join('')}</div>
+ <div class="ctv-thumbs">${CTVIMG.map(([k,t])=>{const has=ctvImgHas(c,k),fn=ctvImgName(c,k),u=has?ctvImgServerUrl(ctvSel||'',k,0):'';return `<div class="ctv-thumb"><div class="ctv-imgwrap"><div class="noimg">${has?'✓':'＋'}</div>${has?`<img data-ctvthumb="${k}" data-ctvview="${k}" alt="${esc(t)}"${u?` src="${esc(u)}"`:''} onload="if(this.naturalWidth)this.classList.add('ok')" onerror="this.classList.remove('ok')" onclick="event.stopPropagation();ctvImgView('${k}')">`:''}</div><b>${has?'✓ ':''}${t}</b><small id="ctvimg_${k}">${has?'Đã lưu: '+esc(fn||t):'Chưa có ảnh'}</small><button type="button" data-ctvimg="${k}" onclick="event.stopPropagation();ctvImgPick('${k}')">${has?'Thay ảnh':'Thêm ảnh'}</button></div>`}).join('')}</div>
  <input type="file" id="ctvimg" accept="image/*" class="f-hid"></details>`}
 
 function imgDb(){return new Promise((res,rej)=>{const r=indexedDB.open('don-nha-thuoc-test-img',1);r.onupgradeneeded=()=>r.result.createObjectStore('imgs');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
@@ -2098,29 +2099,45 @@ function ctvImgServerUrl(n,slot,big){const c=(S.ctv||{})[n]||{},m=ctvImgMeta(c,s
  if(u&&!/^https:\/\/yc\.local\//.test(u))return u;
  return ctvImgUrl(n,slot)}
 const ctvLocalPrev={}; /* preview cuc bo giu toi khi URL server onLoad */
+async function ctvB2Get(n,slot){if(ctvIsPhone()||!b2Key||!b2Key.id||!b2Key.key)return null;const key=ctvImgKey(n,slot);if(!key)return null;
+ try{const enc=new TextEncoder(),hex=b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');
+ const sha=async t=>hex(await crypto.subtle.digest('SHA-256',enc.encode(t)));
+ const hmac=async(k,t)=>crypto.subtle.sign('HMAC',await crypto.subtle.importKey('raw',typeof k==='string'?enc.encode(k):k,{name:'HMAC',hash:'SHA-256'},false,['sign']),enc.encode(t));
+ const now=new Date(),amz=now.toISOString().replace(/[:-]|\.\d{3}/g,''),day=amz.slice(0,8);
+ const host='pharmacist-anh.s3.us-west-004.backblazeb2.com',path='/'+key.split('/').map(encodeURIComponent).join('/');
+ const payload=await sha(''),canon='GET\n'+path+'\n\nhost:'+host+'\nx-amz-content-sha256:'+payload+'\nx-amz-date:'+amz+'\n\nhost;x-amz-content-sha256;x-amz-date\n'+payload;
+ const scope=day+'/us-west-004/s3/aws4_request',sts='AWS4-HMAC-SHA256\n'+amz+'\n'+scope+'\n'+await sha(canon);
+ let k=await hmac('AWS4'+b2Key.key,day);k=await hmac(k,'us-west-004');k=await hmac(k,'s3');k=await hmac(k,'aws4_request');
+ const sig=hex(await hmac(k,sts));
+ const r=await fetch('https://'+host+path,{headers:{Authorization:'AWS4-HMAC-SHA256 Credential='+b2Key.id+'/'+scope+', SignedHeaders=host;x-amz-content-sha256;x-amz-date, Signature='+sig,'x-amz-content-sha256':payload,'x-amz-date':amz}});
+ if(!r.ok)return null;const b=await r.blob();if(!b.size)return null;
+ try{const buf=await b.arrayBuffer();await imgPut(n+'|'+slot,'data:image/jpeg;base64,'+abToBase64(new Uint8Array(buf)))}catch(e){}
+ return b}catch(e){return null}}
 async function ctvImgBlob(n,slot){
  const url=ctvImgServerUrl(n,slot,1);
  if(url){try{const r=await fetch(url);if(r.ok){const b=await r.blob();if(b.size)return b}}catch(e){}}
  try{const v=await imgGet(n+'|'+slot);if(!v)return null;
   if(typeof v==='string')return await (await fetch(v)).blob();
   if(v.size)return v}catch(e){}
- return null}
+ return await ctvB2Get(n,slot)}
 let ctvB2Tried='';
 async function ctvThumbs(){const n=ctvSel||($('#ctvn')&&$('#ctvn').value.trim())||'';if(!n)return;
+ const load=(el,src)=>new Promise(res=>{if(!src)return res(0);const pr=new Image();
+  pr.onload=()=>{if(pr.naturalWidth&&el.isConnected){el.src=src;el.classList.add('ok');res(1)}else res(0)};
+  pr.onerror=()=>res(0);pr.src=src});
  for(const el of document.querySelectorAll('[data-ctvthumb]')){const slot=el.dataset.ctvthumb,prev=ctvLocalPrev[n+'|'+slot];
-  const fail=()=>{if(!el.isConnected||el.src&&el.complete&&el.naturalWidth)return;
-   if(prev){el.src=prev;return}
-   el.alt='Đã lưu, đang chờ tải ảnh';el.title='Đã lưu ảnh, bấm để xem'; /* giu the img de tai lai sau B2 */
-   if(ctvIsPhone()&&b2Key&&b2Key.id&&b2Key.key&&ctvB2Tried!==n){ctvB2Tried=n;toast('Đang tải ảnh hồ sơ từ kho về máy…');b2Run('down')}};
+  if(el.classList.contains('ok')&&el.naturalWidth)continue;
+  el.classList.remove('ok');
+  if(prev&&await load(el,prev))continue;
   const url=ctvImgServerUrl(n,slot,0);
-  if(prev)el.src=prev; /* hien ngay, chi thay khi server tai xong */
-  if(url){const probe=new Image();probe.onload=()=>{if(el.isConnected){el.src=url;if(prev){delete ctvLocalPrev[n+'|'+slot];if(prev.startsWith('blob:'))URL.revokeObjectURL(prev)}}};
-   probe.onerror=async()=>{if(prev)return;try{const blob=await ctvImgBlob(n,slot);
-     if(blob&&el.isConnected){if(el._u)URL.revokeObjectURL(el._u);el._u=URL.createObjectURL(blob);el.src=el._u}else fail()}catch(e){fail()}};
-   probe.src=url;continue}
-  if(prev)continue;
-  try{const v=await imgGet(n+'|'+slot);
-   if(v&&el.isConnected)el.src=typeof v==='string'?v:URL.createObjectURL(v);else fail()}catch(e){fail()}}}
+  if(url&&await load(el,url)){if(prev)delete ctvLocalPrev[n+'|'+slot];continue}
+  let done=0;
+  try{const v=await imgGet(n+'|'+slot);if(v)done=await load(el,typeof v==='string'?v:URL.createObjectURL(v))}catch(e){}
+  if(done)continue;
+  try{const blob=await ctvImgBlob(n,slot);if(blob){if(el._u)URL.revokeObjectURL(el._u);el._u=URL.createObjectURL(blob);done=await load(el,el._u)}}catch(e){}
+  if(done)continue;
+  el.removeAttribute('src');el.classList.remove('ok');el.alt='Đã lưu, đang chờ tải ảnh';el.title='Đã lưu ảnh, bấm để xem';
+  if(ctvIsPhone()&&b2Key&&b2Key.id&&b2Key.key&&ctvB2Tried!==n){ctvB2Tried=n;toast('Đang tải ảnh hồ sơ từ kho về máy…');b2Run('down')}}}
 function ctvImgPick(slot){if(!($('#ctvn')&&$('#ctvn').value.trim()))return toast('Chọn nhà thuốc trước đã');
  ctvImgSlot=slot;const f=$('#ctvimg');if(f)f.click()}
 async function ctvImgSrc(n,slot){const c=(S.ctv||{})[n]||{},m=ctvImgMeta(c,slot);
@@ -2141,7 +2158,7 @@ async function ctvImgView(slot){const n=ctvSel||(($('#ctvn')||{}).value||'').tri
  const show=async()=>{const[k,t]=slots[idx];title.textContent=t;cnt.textContent=(idx+1)+'/'+slots.length;img.alt=t;
   body.classList.toggle('zoom',!!zoom);ov.querySelector('[data-lb="zoom"]').textContent=zoom?'Thu nhỏ':'Phóng to';
   const src=await ctvImgSrc(n,k);if(!ov.isConnected)return;
-  if(src){img.onerror=async()=>{const b=await ctvImgBlob(n,k);if(b)img.src=URL.createObjectURL(b);else toast('Chưa tải được ảnh, bấm Thay ảnh hoặc tải từ kho')};img.src=src}
+  img.style.visibility='hidden';if(src){img.onload=()=>{if(img.naturalWidth)img.style.visibility=''};img.onerror=async()=>{const b=await ctvImgBlob(n,k);if(b){img.onerror=()=>toast('Chưa tải được ảnh');img.src=URL.createObjectURL(b)}else toast('Chưa tải được ảnh, bấm Thay ảnh hoặc tải từ kho')};img.src=src}
   else toast('Chưa có file ảnh trên máy, bấm Thay ảnh hoặc tải từ kho B2')};
  const step=d=>{idx=(idx+d+slots.length)%slots.length;zoom=0;show()};
  const onKey=e=>{if(e.key==='Escape'){e.preventDefault();close()}else if(e.key==='ArrowLeft')step(-1);else if(e.key==='ArrowRight')step(1)};
@@ -2187,8 +2204,8 @@ async function ctvImgSave(file){
   save();
   const _cnt=document.getElementById('ctvimgcount');if(_cnt)_cnt.textContent=CTVIMG.filter(([k])=>ctvImgHas(S.ctv[n],k)).length+'/'+CTVIMG.length+' ảnh';
   const el=$('#ctvimg_'+ctvImgSlot);if(el)el.textContent='Đã lưu: '+filename;
-  const btn=document.querySelector('[data-ctvimg="'+ctvImgSlot+'"]');if(btn){btn.textContent='Thay ảnh';btn.setAttribute('onclick',"event.stopPropagation();ctvImgPick('"+ctvImgSlot+"')");const card=btn.parentElement,b=card.querySelector('b');if(b)b.textContent='✓ '+slot[1];let im=card.querySelector('img');if(!im){im=document.createElement('img');im.dataset.ctvthumb=ctvImgSlot;im.dataset.ctvview=ctvImgSlot;im.alt=slot[1];const no=card.querySelector('.noimg');if(no)no.replaceWith(im);else card.prepend(im)}im.setAttribute('onclick',"event.stopPropagation();ctvImgView('"+ctvImgSlot+"')");
-   im.src=ctvLocalPrev[n+'|'+ctvImgSlot]; /* giu preview toi khi server onLoad */
+  const btn=document.querySelector('[data-ctvimg="'+ctvImgSlot+'"]');if(btn){btn.textContent='Thay ảnh';btn.setAttribute('onclick',"event.stopPropagation();ctvImgPick('"+ctvImgSlot+"')");const card=btn.parentElement,b=card.querySelector('b');if(b)b.textContent='✓ '+slot[1];let im=card.querySelector('img');if(!im){im=document.createElement('img');im.dataset.ctvthumb=ctvImgSlot;im.dataset.ctvview=ctvImgSlot;im.alt=slot[1];const wrap=card.querySelector('.ctv-imgwrap');if(wrap)wrap.appendChild(im);else card.prepend(im)}im.onload=()=>{if(im.naturalWidth)im.classList.add('ok')};im.onerror=()=>im.classList.remove('ok');im.setAttribute('onclick',"event.stopPropagation();ctvImgView('"+ctvImgSlot+"')");
+   im.src=ctvLocalPrev[n+'|'+ctvImgSlot];im.classList.add('ok'); /* giu preview toi khi server onLoad */
    const _u=ctvImgServerUrl(n,ctvImgSlot,0);
    if(_u){const _p=new Image();_p.onload=()=>{im.src=_u;delete ctvLocalPrev[n+'|'+ctvImgSlot]};_p.onerror=()=>{};_p.src=_u}}
   toast('Đã lưu ảnh '+(small.size/1024).toFixed(0)+'KB');if(b2Key&&b2Key.id&&b2Key.key)b2Run('one',ctvFolder(d)+'/'+filename);ocrFromImg(file,_slot,_house);
