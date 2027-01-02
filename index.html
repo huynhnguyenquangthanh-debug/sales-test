@@ -2053,7 +2053,7 @@ function ctvCard(){
 }
 const CTVIMG=[['cccd1','CCCD mặt trước','CCCD-mat-truoc'],['cccd2','CCCD mặt sau','CCCD-mat-sau'],['dkkd','Giấy ĐKKD','DKKD'],['gpp','Giấy GPP','GPP'],['acct','Ảnh số tài khoản','Tai-khoan-ngan-hang']];
 let ctvImgSlot='';
-function safeFileName(x){let t=String(x||'').replace(/[<>:"/\\|?*\x00-\x1f]/g,'-').replace(/[. ]+$/,'').trim();
+function safeFileName(x){let t=String(x||'').normalize('NFC').replace(/[<>:"/\\|?*\x00-\x1f]/g,'-').replace(/[. ]+$/,'').trim();
  if(/^(con|prn|aux|nul|com[1-9]|lpt[1-9])$/i.test(t))t='_'+t;
  if(t.length>120)t=t.slice(0,120).replace(/[. ]+$/,'');
  return t||'ho-so'}
@@ -2066,9 +2066,28 @@ function ctvImgs(c){const imgs=c.imgs||{},done=CTVIMG.filter(([k])=>imgs[k]).len
 function imgDb(){return new Promise((res,rej)=>{const r=indexedDB.open('don-nha-thuoc-test-img',1);r.onupgradeneeded=()=>r.result.createObjectStore('imgs');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
 async function imgPut(key,blob){const db=await imgDb();return new Promise((res,rej)=>{const tx=db.transaction('imgs','readwrite');tx.objectStore('imgs').put(blob,key);tx.oncomplete=res;tx.onerror=()=>rej(tx.error)})}
 async function imgGet(key){const db=await imgDb();return new Promise((res,rej)=>{const q=db.transaction('imgs').objectStore('imgs').get(key);q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)})}
-async function b2GetBlob(key){try{if(!b2Key||!b2Key.id||!b2Key.key||!crypto||!crypto.subtle)return null;const host='pharmacist-anh.s3.us-west-004.backblazeb2.com',region='us-west-004',enc=s=>encodeURIComponent(s).replace(/[!*'()]/g,c=>'%'+c.charCodeAt(0).toString(16).toUpperCase());const uri='/'+key.split('/').map(enc).join('/');const now=new Date(),amz=now.toISOString().replace(/[-:]/g,'').replace(/\.\d{3}/,''),ds=amz.slice(0,8);const hex=b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');const sha=async t=>hex(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t)));const ph=await sha('');const ch='host:'+host+'\nx-amz-content-sha256:'+ph+'\nx-amz-date:'+amz+'\n',sh='host;x-amz-content-sha256;x-amz-date';const cr=['GET',uri,'',ch,sh,ph].join('\n');const scope=ds+'/'+region+'/s3/aws4_request';const sts='AWS4-HMAC-SHA256\n'+amz+'\n'+scope+'\n'+await sha(cr);const hm=async(k,t)=>crypto.subtle.sign('HMAC',await crypto.subtle.importKey('raw',k,{name:'HMAC',hash:'SHA-256'},false,['sign']),new TextEncoder().encode(t));let k=await hm(new TextEncoder().encode('AWS4'+b2Key.key),ds);k=await hm(k,region);k=await hm(k,'s3');k=await hm(k,'aws4_request');const sig=hex(await hm(k,sts));const r=await fetch('https://'+host+uri,{headers:{Authorization:'AWS4-HMAC-SHA256 Credential='+b2Key.id+'/'+scope+', SignedHeaders='+sh+', Signature='+sig,'x-amz-content-sha256':ph,'x-amz-date':amz}});if(!r.ok)return null;const b=await r.blob();return b.size?b:null}catch(e){return null}}
-async function ctvImgBlob(n,slot){let blob=await imgGet(n+'|'+slot).catch(()=>null);if(blob)return blob;try{const c=(S.ctv||{})[n]||{},d=Object.assign({n},c),fn=(c.imgs||{})[slot];if(!fn)return null;const key=ctvFolder(d)+'/'+fn;if(window.AndroidBridge&&typeof AndroidBridge.ctvImgRead==='function'){const du=AndroidBridge.ctvImgRead(key);if(du)blob=await (await fetch(du)).blob()}if(!blob)blob=await b2GetBlob(key);if(blob){try{await imgPut(n+'|'+slot,blob)}catch(e){}return blob}}catch(e){}return null}
-async function ctvThumbs(){const n=ctvSel||($('#ctvn')&&$('#ctvn').value.trim())||'';if(!n)return;for(const el of document.querySelectorAll('[data-ctvthumb]')){try{const blob=await ctvImgBlob(n,el.dataset.ctvthumb);if(blob){if(el._u)URL.revokeObjectURL(el._u);el._u=URL.createObjectURL(blob);el.src=el._u}else{el.outerHTML='<div class="noimg" data-ctvview="'+el.dataset.ctvthumb+'">✓</div>'}}catch(e){}}}
+/* Anh ho so cach moi v3.74: dien thoai doc thang file trong Documents qua yc.local
+   (native phuc vu nhu anh ChupHinh), khong IndexedDB Blob, khong fetch B2 tu WebView.
+   Laptop/TEST luu dataURL chuoi trong IndexedDB (Blob khong ben tren WebView). */
+const ctvIsPhone=()=>location.hostname==='appassets.androidplatform.net';
+function ctvImgKey(n,slot){const c=(S.ctv||{})[n]||{},fn=(c.imgs||{})[slot];if(!fn)return'';return ctvFolder(Object.assign({n},c))+'/'+fn}
+function ctvImgUrl(n,slot){const key=ctvImgKey(n,slot);if(!key||!ctvIsPhone())return'';const c=(S.ctv||{})[n]||{},v=(c.imgsAt||{})[slot];return 'https://yc.local/'+key.split('/').map(encodeURIComponent).join('/')+(v?'?v='+v:'')}
+async function ctvImgBlob(n,slot){
+ const url=ctvImgUrl(n,slot);
+ if(url){try{const r=await fetch(url);if(r.ok){const b=await r.blob();if(b.size)return b}}catch(e){}}
+ try{const v=await imgGet(n+'|'+slot);if(!v)return null;
+  if(typeof v==='string')return await (await fetch(v)).blob();
+  if(v.size)return v}catch(e){}
+ return null}
+let ctvB2Tried='';
+async function ctvThumbs(){const n=ctvSel||($('#ctvn')&&$('#ctvn').value.trim())||'';if(!n)return;
+ for(const el of document.querySelectorAll('[data-ctvthumb]')){const slot=el.dataset.ctvthumb;
+  const fail=()=>{if(el.isConnected)el.outerHTML='<div class="noimg" data-ctvview="'+slot+'">✓</div>';
+   if(ctvIsPhone()&&b2Key&&b2Key.id&&b2Key.key&&ctvB2Tried!==n){ctvB2Tried=n;toast('Đang tải ảnh hồ sơ từ kho về máy…');b2Run('down')}};
+  const url=ctvImgUrl(n,slot);
+  if(url){el.onerror=fail;el.src=url;continue}
+  try{const blob=await ctvImgBlob(n,slot);
+   if(blob){if(el._u)URL.revokeObjectURL(el._u);el._u=URL.createObjectURL(blob);el.src=el._u}else fail()}catch(e){fail()}}}
 async function ctvImgView(slot){const n=ctvSel||($('#ctvn').value||'').trim();try{const blob=await ctvImgBlob(n,slot);
  if(!blob)return toast('Chưa có file ảnh trên máy, bấm Thay ảnh hoặc tải từ kho B2');
  const url=URL.createObjectURL(blob),ov=document.createElement('div');
@@ -2101,10 +2120,10 @@ async function ctvImgSave(file){
   const small=await ctvImgCompress(file);
   const buf=await small.arrayBuffer();
   await DL.save({filename,data:new Uint8Array(buf),mimeType:'image/jpeg',folder:ctvFolder(d),share:false});
-  try{await imgPut(n+'|'+ctvImgSlot,small)}catch(e){}
-  S.ctv[n].imgs=S.ctv[n].imgs||{};S.ctv[n].imgs[ctvImgSlot]=filename;save();
+  try{await imgPut(n+'|'+ctvImgSlot,'data:image/jpeg;base64,'+abToBase64(new Uint8Array(buf)))}catch(e){}
+  S.ctv[n].imgs=S.ctv[n].imgs||{};S.ctv[n].imgs[ctvImgSlot]=filename;S.ctv[n].imgsAt=S.ctv[n].imgsAt||{};S.ctv[n].imgsAt[ctvImgSlot]=Date.now();save();
   const el=$('#ctvimg_'+ctvImgSlot);if(el)el.textContent='Đã lưu: '+filename;
-  const btn=document.querySelector('[data-ctvimg="'+ctvImgSlot+'"]');if(btn){btn.textContent='Thay ảnh';const card=btn.parentElement,b=card.querySelector('b');if(b)b.textContent='✓ '+slot[1];let im=card.querySelector('img');if(!im){im=document.createElement('img');im.dataset.ctvthumb=ctvImgSlot;im.dataset.ctvview=ctvImgSlot;im.alt=slot[1];const no=card.querySelector('.noimg');if(no)no.replaceWith(im);else card.prepend(im)}if(im._u)URL.revokeObjectURL(im._u);im._u=URL.createObjectURL(small);im.src=im._u}
+  const btn=document.querySelector('[data-ctvimg="'+ctvImgSlot+'"]');if(btn){btn.textContent='Thay ảnh';const card=btn.parentElement,b=card.querySelector('b');if(b)b.textContent='✓ '+slot[1];let im=card.querySelector('img');if(!im){im=document.createElement('img');im.dataset.ctvthumb=ctvImgSlot;im.dataset.ctvview=ctvImgSlot;im.alt=slot[1];const no=card.querySelector('.noimg');if(no)no.replaceWith(im);else card.prepend(im)}im.onerror=null;const _u=ctvImgUrl(n,ctvImgSlot);if(_u)im.src=_u;else{if(im._u)URL.revokeObjectURL(im._u);im._u=URL.createObjectURL(small);im.src=im._u}}
   toast('Đã lưu ảnh '+(small.size/1024).toFixed(0)+'KB');if(b2Key&&b2Key.id&&b2Key.key)b2Run('one',ctvFolder(d)+'/'+filename);ocrFromImg(file,_slot,_house);
  }catch(e){toast('Không lưu được ảnh, thử lại sau')}
 }
@@ -2544,6 +2563,11 @@ async function ctvUnzip(buf){
  }
  return files;
 }
+/* Ten tieng Viet trong zip: co UTF-8 (bit 11) + truong phu Unicode Path 0x7075
+   de Windows Explorer/Android/Zalo doc dung dau ke ca khi bo qua co UTF-8. */
+function zipNameExtra(nb){const ex=new DataView(new ArrayBuffer(9+nb.length));
+ ex.setUint16(0,0x7075,true);ex.setUint16(2,5+nb.length,true);ex.setUint8(4,1);
+ ex.setUint32(5,ctvCrc(nb),true);const out=new Uint8Array(ex.buffer);out.set(nb,9);return out}
 function ctvZip(files){
  const enc=new TextEncoder();let size=0;const parts=[],central=[];
  for(const f of files){
@@ -2551,17 +2575,18 @@ function ctvZip(files){
   const lh=new DataView(new ArrayBuffer(30));
   lh.setUint32(0,0x04034b50,true);lh.setUint16(4,20,true);lh.setUint16(6,0x800,true);
   lh.setUint32(14,crc,true);lh.setUint32(18,f.data.length,true);lh.setUint32(22,f.data.length,true);
-  lh.setUint16(26,nb.length,true);
-  central.push({nb,crc,len:f.data.length,off:size});
-  parts.push(new Uint8Array(lh.buffer),nb,f.data);size+=30+nb.length+f.data.length;
+  const ex=zipNameExtra(nb);
+  lh.setUint16(26,nb.length,true);lh.setUint16(28,ex.length,true);
+  central.push({nb,ex,crc,len:f.data.length,off:size});
+  parts.push(new Uint8Array(lh.buffer),nb,ex,f.data);size+=30+nb.length+ex.length+f.data.length;
  }
  let csize=0;
  for(const c of central){
   const ch=new DataView(new ArrayBuffer(46));
-  ch.setUint32(0,0x02014b50,true);ch.setUint16(4,20,true);ch.setUint16(6,20,true);ch.setUint16(8,0x800,true);
+  ch.setUint32(0,0x02014b50,true);ch.setUint16(4,0x0314,true);ch.setUint16(6,20,true);ch.setUint16(8,0x800,true);
   ch.setUint32(16,c.crc,true);ch.setUint32(20,c.len,true);ch.setUint32(24,c.len,true);
-  ch.setUint16(28,c.nb.length,true);ch.setUint32(42,c.off,true);
-  parts.push(new Uint8Array(ch.buffer),c.nb);csize+=46+c.nb.length;
+  ch.setUint16(28,c.nb.length,true);ch.setUint16(30,c.ex.length,true);ch.setUint32(42,c.off,true);
+  parts.push(new Uint8Array(ch.buffer),c.nb,c.ex);csize+=46+c.nb.length+c.ex.length;
  }
  const eo=new DataView(new ArrayBuffer(22));
  eo.setUint32(0,0x06054b50,true);eo.setUint16(8,central.length,true);eo.setUint16(10,central.length,true);
@@ -3833,17 +3858,18 @@ async function hcmZip(files){
   const lh=new DataView(new ArrayBuffer(30));
   lh.setUint32(0,0x04034b50,true);lh.setUint16(4,20,true);lh.setUint16(6,0x800,true);lh.setUint16(8,method,true);
   lh.setUint32(14,crc,true);lh.setUint32(18,data.length,true);lh.setUint32(22,f.data.length,true);
-  lh.setUint16(26,nb.length,true);
-  central.push({nb,crc,method,csize:data.length,len:f.data.length,off:size});
-  parts.push(new Uint8Array(lh.buffer),nb,data);size+=30+nb.length+data.length;
+  const ex=zipNameExtra(nb);
+  lh.setUint16(26,nb.length,true);lh.setUint16(28,ex.length,true);
+  central.push({nb,ex,crc,method,csize:data.length,len:f.data.length,off:size});
+  parts.push(new Uint8Array(lh.buffer),nb,ex,data);size+=30+nb.length+ex.length+data.length;
  }
  let csize=0;
  for(const c of central){
   const ch=new DataView(new ArrayBuffer(46));
-  ch.setUint32(0,0x02014b50,true);ch.setUint16(4,20,true);ch.setUint16(6,20,true);ch.setUint16(8,0x800,true);ch.setUint16(10,c.method,true);
+  ch.setUint32(0,0x02014b50,true);ch.setUint16(4,0x0314,true);ch.setUint16(6,20,true);ch.setUint16(8,0x800,true);ch.setUint16(10,c.method,true);
   ch.setUint32(16,c.crc,true);ch.setUint32(20,c.csize,true);ch.setUint32(24,c.len,true);
-  ch.setUint16(28,c.nb.length,true);ch.setUint32(42,c.off,true);
-  parts.push(new Uint8Array(ch.buffer),c.nb);csize+=46+c.nb.length;
+  ch.setUint16(28,c.nb.length,true);ch.setUint16(30,c.ex.length,true);ch.setUint32(42,c.off,true);
+  parts.push(new Uint8Array(ch.buffer),c.nb,c.ex);csize+=46+c.nb.length+c.ex.length;
  }
  const eo=new DataView(new ArrayBuffer(22));
  eo.setUint32(0,0x06054b50,true);eo.setUint16(8,central.length,true);eo.setUint16(10,central.length,true);
@@ -4928,7 +4954,7 @@ function b2Run(mode,oneKey){return;
 window.__onB2=function(json){let d;try{d=JSON.parse(json)}catch(e){return}if(!d)return;
  if(d.local!=null||d.remote!=null||d.missingUp!=null||d.missingDown!=null){b2Info=Object.assign({},b2Info||{},d);try{localStorage.setItem('dh-test-b2-info',JSON.stringify({remote:b2Info.remote,missingUp:b2Info.missingUp,missingDown:b2Info.missingDown}))}catch(e){}}
  if(d.msg)b2SetStatus(d.msg+(d.errors&&d.errors.length?' Lỗi đầu: '+d.errors[0]:''));
- if(d.state==='done'||d.state==='error'){if(d.mode!=='one')b2Busy=0;if(d.msg)toast(d.msg);b2RenderCard()}
+ if(d.state==='done'||d.state==='error'){if(d.mode!=='one')b2Busy=0;if(d.msg)toast(d.msg);b2RenderCard();if(d.state==='done'&&d.mode==='down')ctvThumbs()}
  else if(d.state==='run')b2RenderCard();
 };
 document.addEventListener('click',e=>{const b=e.target.closest('[data-b2act]');if(!b)return;const a=b.dataset.b2act;
