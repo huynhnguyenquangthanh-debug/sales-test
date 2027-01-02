@@ -44,7 +44,7 @@ test_js=r'''
  const dl=(name,blob)=>{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},800)};
  window.AndroidBridge={
   isSystemDark:()=>matchMedia('(prefers-color-scheme:dark)').matches,
-  getAppVersion:()=>'TEST v3.69',
+  getAppVersion:()=>'TEST v3.70',
   setTheme:()=>{},ensureNoMedia:()=>{},consumePhotoTicks:()=>'[]',
   openUrl:u=>window.open(u,'_blank'),
   shareText:t=>{if(navigator.share)navigator.share({text:t}).catch(()=>{});else if(navigator.clipboard)navigator.clipboard.writeText(t)},
@@ -111,7 +111,7 @@ bug_js=r'''
    }
    const screen=(document.querySelector('h2')?.textContent||document.title||'').trim();
    const r=await fetch(SB+'/rest/v1/bug_reports',{method:'POST',headers:{apikey:KEY,Authorization:'Bearer '+KEY,'Content-Type':'application/json',Prefer:'return=minimal'},
-    body:JSON.stringify({tester:name,description:desc,screen,app_version:'SALES TEST v3.69',device:navigator.userAgent,image_path})});
+    body:JSON.stringify({tester:name,description:desc,screen,app_version:'SALES TEST v3.70',device:navigator.userAgent,image_path})});
    if(!r.ok)throw new Error('gửi lỗi HTTP '+r.status);
    msg.textContent='Đã gửi báo lỗi. Cảm ơn bạn!';
    $('bugdesc').value='';$('bugimg').value='';$('bugprev').style.display='none';
