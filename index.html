@@ -1174,7 +1174,7 @@ body.kb .order-foot,body.pq-open .order-foot{bottom:10px}
 .hoso-done.on{background:#0f766e;color:#fff;border-color:#0f766e}
 .ctv-thumbs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-top:10px;align-items:stretch}
 .ctv-thumb{min-width:0;border:1px solid var(--bd);border-radius:10px;padding:5px;background:var(--chip-bg);display:flex;flex-direction:column;height:100%;box-sizing:border-box}
-.ctv-imgwrap{position:relative}.ctv-imgwrap img:not(.ok){display:none}.ctv-imgwrap:has(img.ok) .noimg{display:none}
+.ctv-imgwrap{position:relative;overflow:hidden;border-radius:7px}.ctv-imgwrap img:not(.ok){display:none}.ctv-imgwrap:has(img.ok) .noimg{display:none}
 .ctv-thumb img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:7px;display:block;background:var(--bar-bg);cursor:zoom-in}
 .ctv-thumb .noimg{width:100%;aspect-ratio:4/3;border-radius:7px;display:grid;place-items:center;background:var(--bar-bg);color:var(--mu);font-size:20px;font-weight:900}
 .ctv-thumb b{display:block;font-size:10.5px;line-height:1.25;margin-top:5px;overflow-wrap:anywhere}.ctv-thumb small{display:block;font-size:9.5px;line-height:1.25;overflow-wrap:anywhere}
@@ -1184,8 +1184,8 @@ body.kb .order-foot,body.pq-open .order-foot{bottom:10px}
 .ctv-lb-body{flex:1;min-height:0;overflow:auto;display:grid;place-items:center}
 .ctv-lb-body img{max-width:100%;max-height:100%;object-fit:contain;border-radius:8px;cursor:zoom-in;transition:transform .15s}
 .ctv-lb-body.zoom img{max-width:none;max-height:none;width:200%;cursor:zoom-out}
-.ctv-lb-ft{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;padding-top:10px}
-.ctv-lb-ft button,.ctv-lb-x{min-height:48px;height:48px;border-radius:12px;border:1px solid #fb923c;background:#18181b;color:#fff;font-weight:900;font-size:15px}
+.ctv-lb-ft{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;padding-top:10px}
+.ctv-lb-ft button,.ctv-lb-x{min-height:48px;height:48px;border-radius:12px;border:1px solid #fb923c;background:#18181b;color:#fff;font-weight:900;font-size:14px;white-space:nowrap;padding:0 2px}
 .ctv-lb-x{width:48px;flex:none;font-size:22px;line-height:1}
 .mst-auto{display:flex;align-items:center;gap:8px}.mst-auto button{flex:none;min-height:34px;padding:4px 9px;font-size:11.5px;border-radius:999px}
 .ph-ad-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 10px}.ph-ad-grid label{margin-top:10px}
@@ -2069,7 +2069,7 @@ function safeFileName(x){let t=String(x||'').normalize('NFC').replace(/[<>:"/\\|
 function ctvFolder(d){return 'HoSoCTV/'+safeFileName((d.stt?d.stt+' - ':'')+(d.pid?d.pid+' - ':'')+d.n)}
 function ctvImgs(c){const done=CTVIMG.filter(([k])=>ctvImgHas(c,k)).length;
  return `<details class="ctv-fold" id="ctvimgfold"><summary><span class="ctv-fold-t">3 · Ảnh hồ sơ</span><span class="ctv-count" id="ctvimgcount">${done}/${CTVIMG.length} ảnh</span></summary><small>Thêm ảnh CCCD/GPP/số tài khoản là tự quét trên máy, xác nhận mới điền · bấm ảnh để xem lớn</small>
- <div class="ctv-thumbs">${CTVIMG.map(([k,t])=>{const has=ctvImgHas(c,k),fn=ctvImgName(c,k),u=has?ctvImgServerUrl(ctvSel||'',k,0):'';return `<div class="ctv-thumb"><div class="ctv-imgwrap"><div class="noimg">${has?'✓':'＋'}</div>${has?`<img data-ctvthumb="${k}" data-ctvview="${k}" alt="${esc(t)}"${u?` src="${esc(u)}"`:''} onload="if(this.naturalWidth)this.classList.add('ok')" onerror="this.classList.remove('ok')" onclick="event.stopPropagation();ctvImgView('${k}')">`:''}</div><b>${has?'✓ ':''}${t}</b><small id="ctvimg_${k}">${has?'Đã lưu: '+esc(fn||t):'Chưa có ảnh'}</small><button type="button" data-ctvimg="${k}" onclick="event.stopPropagation();ctvImgPick('${k}')">${has?'Thay ảnh':'Thêm ảnh'}</button></div>`}).join('')}</div>
+ <div class="ctv-thumbs">${CTVIMG.map(([k,t])=>{const has=ctvImgHas(c,k),fn=ctvImgName(c,k),u=has?ctvImgServerUrl(ctvSel||'',k,0):'',rot=ctvImgRot(c,k);return `<div class="ctv-thumb"><div class="ctv-imgwrap"><div class="noimg">${has?'✓':'＋'}</div>${has?`<img data-ctvthumb="${k}" data-ctvview="${k}" alt="${esc(t)}" style="transform:rotate(${rot}deg)${rot%180?' scale(.75)':''}"${u?` src="${esc(u)}"`:''} onload="if(this.naturalWidth)this.classList.add('ok')" onerror="this.classList.remove('ok')" onclick="event.stopPropagation();ctvImgView('${k}')">`:''}</div><b>${has?'✓ ':''}${t}</b><small id="ctvimg_${k}">${has?'Đã lưu: '+esc(fn||t):'Chưa có ảnh'}</small><button type="button" data-ctvimg="${k}" onclick="event.stopPropagation();ctvImgPick('${k}')">${has?'Thay ảnh':'Thêm ảnh'}</button></div>`}).join('')}</div>
  <input type="file" id="ctvimg" accept="image/*" class="f-hid"></details>`}
 
 function imgDb(){return new Promise((res,rej)=>{const r=indexedDB.open('don-nha-thuoc-test-img',1);r.onupgradeneeded=()=>r.result.createObjectStore('imgs');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
@@ -2083,9 +2083,19 @@ const ctvIsPhone=()=>location.hostname==='appassets.androidplatform.net';
    imgsMeta[slot]={fileName,fileId,thumbnailUrl,fullUrl,at}. Dem anh theo ca hai. */
 function ctvImgMeta(c,slot){c=c||{};const raw=(c.imgs||{})[slot],m=(c.imgsMeta||{})[slot]||{};
  const fileName=(typeof raw==='string'?raw:(raw&&raw.fileName)||m.fileName||'');
- return{fileName,fileId:m.fileId||(raw&&raw.fileId)||'',thumbnailUrl:m.thumbnailUrl||(raw&&raw.thumbnailUrl)||'',fullUrl:m.fullUrl||(raw&&raw.fullUrl)||'',at:m.at||(c.imgsAt||{})[slot]||0}}
+ return{fileName,fileId:m.fileId||(raw&&raw.fileId)||'',thumbnailUrl:m.thumbnailUrl||(raw&&raw.thumbnailUrl)||'',fullUrl:m.fullUrl||(raw&&raw.fullUrl)||'',at:m.at||(c.imgsAt||{})[slot]||0,rot:(((+m.rot||0)%360)+360)%360}}
 function ctvImgHas(c,slot){const m=ctvImgMeta(c,slot);return !!(m.fileName||m.fileId||m.thumbnailUrl||m.fullUrl)}
 function ctvImgName(c,slot){return ctvImgMeta(c,slot).fileName}
+function ctvImgRot(c,slot){return ctvImgMeta(c,slot).rot||0}
+/* Xoay anh: luu huong vao imgsMeta[slot].rot (dong bo cloud), thu nho + xem lon + zip cung dung */
+function ctvImgSetRot(n,slot,rot){S.ctv=S.ctv||{};S.ctv[n]=S.ctv[n]||{};const c=S.ctv[n],m=ctvImgMeta(c,slot);
+ c.imgsMeta=c.imgsMeta||{};c.imgsMeta[slot]={fileName:m.fileName,fileId:m.fileId,thumbnailUrl:m.thumbnailUrl,fullUrl:m.fullUrl,at:m.at,rot:(((rot%360)+360)%360)};save();
+ const el=document.querySelector('[data-ctvthumb="'+slot+'"]');if(el)el.style.transform='rotate('+c.imgsMeta[slot].rot+'deg)'+(c.imgsMeta[slot].rot%180?' scale(.75)':'');
+ return c.imgsMeta[slot].rot}
+async function ctvRotBlob(blob,rot){if(!blob||!rot)return blob;try{const bmp=await createImageBitmap(blob);
+ const cv=document.createElement('canvas');const sw=rot%180;cv.width=sw?bmp.height:bmp.width;cv.height=sw?bmp.width:bmp.height;
+ const x=cv.getContext('2d');x.translate(cv.width/2,cv.height/2);x.rotate(rot*Math.PI/180);x.drawImage(bmp,-bmp.width/2,-bmp.height/2);
+ return await new Promise(r=>cv.toBlob(r,'image/jpeg',.92))||blob}catch(e){return blob}}
 function ctvDriveId(u){const t=String(u||'');let m=t.match(/drive\.google\.com\/file\/d\/([\w-]+)/)||t.match(/[?&]id=([\w-]+)/);return m?m[1]:''}
 function ctvDirectUrl(u,big){const t=String(u||'');if(!t)return'';const id=ctvDriveId(t);
  if(id&&/drive\.google\.com/.test(t))return 'https://drive.google.com/thumbnail?id='+id+'&sz=w'+(big?2000:1000);
@@ -2151,12 +2161,13 @@ async function ctvImgView(slot){const n=ctvSel||(($('#ctvn')||{}).value||'').tri
  const ov=document.createElement('div');ov.className='ctv-lb';ov.setAttribute('role','dialog');ov.setAttribute('aria-label','Xem ảnh hồ sơ');
  ov.innerHTML='<div class="ctv-lb-hd"><b></b><span></span><button type="button" class="ctv-lb-x" aria-label="Đóng">×</button></div>'
   +'<div class="ctv-lb-body"><img alt=""></div>'
-  +'<div class="ctv-lb-ft"><button type="button" data-lb="prev">‹ Trước</button><button type="button" data-lb="zoom">Phóng to</button><button type="button" data-lb="next">Sau ›</button><button type="button" data-lb="close">Đóng</button></div>';
+  +'<div class="ctv-lb-ft"><button type="button" data-lb="prev">‹ Trước</button><button type="button" data-lb="rot">Xoay</button><button type="button" data-lb="zoom">Phóng to</button><button type="button" data-lb="next">Sau ›</button><button type="button" data-lb="close">Đóng</button></div>';
  document.body.appendChild(ov);
  const img=ov.querySelector('img'),body=ov.querySelector('.ctv-lb-body'),title=ov.querySelector('.ctv-lb-hd b'),cnt=ov.querySelector('.ctv-lb-hd span');
  const close=()=>{document.removeEventListener('keydown',onKey,true);ov.remove()};
  const show=async()=>{const[k,t]=slots[idx];title.textContent=t;cnt.textContent=(idx+1)+'/'+slots.length;img.alt=t;
   body.classList.toggle('zoom',!!zoom);ov.querySelector('[data-lb="zoom"]').textContent=zoom?'Thu nhỏ':'Phóng to';
+  img.style.transform='rotate('+ctvImgRot(c,k)+'deg)';
   const src=await ctvImgSrc(n,k);if(!ov.isConnected)return;
   img.style.visibility='hidden';if(src){img.onload=()=>{if(img.naturalWidth)img.style.visibility=''};img.onerror=async()=>{const b=await ctvImgBlob(n,k);if(b){img.onerror=()=>toast('Chưa tải được ảnh');img.src=URL.createObjectURL(b)}else toast('Chưa tải được ảnh, bấm Thay ảnh hoặc tải từ kho')};img.src=src}
   else toast('Chưa có file ảnh trên máy, bấm Thay ảnh hoặc tải từ kho B2')};
@@ -2166,7 +2177,7 @@ async function ctvImgView(slot){const n=ctvSel||(($('#ctvn')||{}).value||'').tri
  ov.addEventListener('click',e=>{e.stopPropagation();
   if(e.target===ov||e.target===body)return close();
   const b=e.target.closest('[data-lb],.ctv-lb-x');if(b){const a=b.dataset.lb;
-   if(a==='prev')step(-1);else if(a==='next')step(1);else if(a==='zoom'){zoom=zoom?0:1;show()}else close();return}
+   if(a==='prev')step(-1);else if(a==='next')step(1);else if(a==='rot'){const k=slots[idx][0],r=ctvImgSetRot(n,k,ctvImgRot((S.ctv||{})[n]||{},k)+90);img.style.transform='rotate('+r+'deg)';toast('Đã xoay ảnh '+r+'°, đã lưu')}else if(a==='zoom'){zoom=zoom?0:1;show()}else close();return}
   if(e.target===img){zoom=zoom?0:1;show()}});
  show()}
 async function ctvImgCompress(file){
@@ -2199,13 +2210,13 @@ async function ctvImgSave(file){
   S.ctv[n].imgs=S.ctv[n].imgs||{};S.ctv[n].imgs[ctvImgSlot]=filename;
   S.ctv[n].imgsAt=S.ctv[n].imgsAt||{};S.ctv[n].imgsAt[ctvImgSlot]=_at;
   S.ctv[n].imgsMeta=S.ctv[n].imgsMeta||{};
-  S.ctv[n].imgsMeta[ctvImgSlot]={fileName:filename,fileId:_key,thumbnailUrl:ctvIsPhone()?'https://yc.local/'+_key.split('/').map(encodeURIComponent).join('/')+'?v='+_at:'',fullUrl:ctvIsPhone()?'https://yc.local/'+_key.split('/').map(encodeURIComponent).join('/')+'?v='+_at:'',at:_at};
+  S.ctv[n].imgsMeta[ctvImgSlot]={fileName:filename,fileId:_key,thumbnailUrl:ctvIsPhone()?'https://yc.local/'+_key.split('/').map(encodeURIComponent).join('/')+'?v='+_at:'',fullUrl:ctvIsPhone()?'https://yc.local/'+_key.split('/').map(encodeURIComponent).join('/')+'?v='+_at:'',at:_at,rot:0};
   ctvLocalPrev[n+'|'+ctvImgSlot]='data:image/jpeg;base64,'+abToBase64(new Uint8Array(buf));
   save();
   const _cnt=document.getElementById('ctvimgcount');if(_cnt)_cnt.textContent=CTVIMG.filter(([k])=>ctvImgHas(S.ctv[n],k)).length+'/'+CTVIMG.length+' ảnh';
   const el=$('#ctvimg_'+ctvImgSlot);if(el)el.textContent='Đã lưu: '+filename;
   const btn=document.querySelector('[data-ctvimg="'+ctvImgSlot+'"]');if(btn){btn.textContent='Thay ảnh';btn.setAttribute('onclick',"event.stopPropagation();ctvImgPick('"+ctvImgSlot+"')");const card=btn.parentElement,b=card.querySelector('b');if(b)b.textContent='✓ '+slot[1];let im=card.querySelector('img');if(!im){im=document.createElement('img');im.dataset.ctvthumb=ctvImgSlot;im.dataset.ctvview=ctvImgSlot;im.alt=slot[1];const wrap=card.querySelector('.ctv-imgwrap');if(wrap)wrap.appendChild(im);else card.prepend(im)}im.onload=()=>{if(im.naturalWidth)im.classList.add('ok')};im.onerror=()=>im.classList.remove('ok');im.setAttribute('onclick',"event.stopPropagation();ctvImgView('"+ctvImgSlot+"')");
-   im.src=ctvLocalPrev[n+'|'+ctvImgSlot];im.classList.add('ok'); /* giu preview toi khi server onLoad */
+   im.style.transform='';im.src=ctvLocalPrev[n+'|'+ctvImgSlot];im.classList.add('ok'); /* giu preview toi khi server onLoad */
    const _u=ctvImgServerUrl(n,ctvImgSlot,0);
    if(_u){const _p=new Image();_p.onload=()=>{im.src=_u;delete ctvLocalPrev[n+'|'+ctvImgSlot]};_p.onerror=()=>{};_p.src=_u}}
   toast('Đã lưu ảnh '+(small.size/1024).toFixed(0)+'KB');if(b2Key&&b2Key.id&&b2Key.key)b2Run('one',ctvFolder(d)+'/'+filename);ocrFromImg(file,_slot,_house);
@@ -2416,7 +2427,7 @@ async function ctvZipHouse(){const n=($('#ctvn').value||'').trim();if(!n)return 
   const folder=safeFileName((d.stt?d.stt+' - ':'')+(d.pid?d.pid+' - ':'')+n);
   const files=[{name:folder+'/'+safeFileName('Ho so CTV - '+n)+'.pdf',data:bytes}];let got=0;const missImg=[];
   files.push({name:folder+'/'+safeFileName('FORM-HAKUHODO - '+n)+'.xlsx',data:await ctvExcel(d,true)});
-  for(const [k,lab,fn] of CTVIMG){try{const blob=await ctvImgBlob(n,k);
+  for(const [k,lab,fn] of CTVIMG){try{const blob=await ctvRotBlob(await ctvImgBlob(n,k),ctvImgRot(d,k));
    if(blob){const ext=/png/.test(blob.type||'')?'png':/webp/.test(blob.type||'')?'webp':'jpg';
     files.push({name:folder+'/'+fn+'.'+ext,data:new Uint8Array(await blob.arrayBuffer())});got++}
    else missImg.push(lab)}catch(e){missImg.push(lab+' (đọc lỗi)')}}
