@@ -1178,6 +1178,14 @@ body.kb .order-foot,body.pq-open .order-foot{bottom:10px}
 .ctv-thumb .noimg{width:100%;aspect-ratio:4/3;border-radius:7px;display:grid;place-items:center;background:var(--bar-bg);color:var(--mu);font-size:20px;font-weight:900}
 .ctv-thumb b{display:block;font-size:10.5px;line-height:1.25;margin-top:5px;overflow-wrap:anywhere}.ctv-thumb small{display:block;font-size:9.5px;line-height:1.25;overflow-wrap:anywhere}
 .ctv-thumb button{width:100%;min-height:30px;padding:3px 2px;margin-top:5px;font-size:10.5px;border-radius:8px}
+.ctv-lb{position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.92);display:flex;flex-direction:column;color:#fff;padding:calc(var(--sat,0px) + 10px) 10px calc(10px + env(safe-area-inset-bottom))}
+.ctv-lb-hd{display:flex;align-items:center;gap:8px;min-height:48px}.ctv-lb-hd b{flex:1;font-size:16px;overflow-wrap:anywhere}.ctv-lb-hd span{color:#fdba74;font-weight:800}
+.ctv-lb-body{flex:1;min-height:0;overflow:auto;display:grid;place-items:center}
+.ctv-lb-body img{max-width:100%;max-height:100%;object-fit:contain;border-radius:8px;cursor:zoom-in;transition:transform .15s}
+.ctv-lb-body.zoom img{max-width:none;max-height:none;width:200%;cursor:zoom-out}
+.ctv-lb-ft{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;padding-top:10px}
+.ctv-lb-ft button,.ctv-lb-x{min-height:48px;height:48px;border-radius:12px;border:1px solid #fb923c;background:#18181b;color:#fff;font-weight:900;font-size:15px}
+.ctv-lb-x{width:48px;flex:none;font-size:22px;line-height:1}
 .mst-auto{display:flex;align-items:center;gap:8px}.mst-auto button{flex:none;min-height:34px;padding:4px 9px;font-size:11.5px;border-radius:999px}
 .ph-ad-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 10px}.ph-ad-grid label{margin-top:10px}
 .act-grid{align-items:stretch}.act-grid>.act-tile{height:100%;min-height:74px;margin-top:0;width:auto;box-sizing:border-box;justify-content:flex-start}.act-grid>.act-tile b,.act-grid>.act-tile small{line-height:1.25}
@@ -1200,7 +1208,7 @@ body.kb .order-foot,body.pq-open .order-foot{bottom:10px}
  const dl=(name,blob)=>{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},800)};
  window.AndroidBridge={
   isSystemDark:()=>matchMedia('(prefers-color-scheme:dark)').matches,
-  getAppVersion:()=>'{"name":"1.274","code":275}',
+  getAppVersion:()=>'TEST v3.72',
   setTheme:()=>{},ensureNoMedia:()=>{},consumePhotoTicks:()=>'[]',
   openUrl:u=>window.open(u,'_blank'),
   shareText:t=>{if(navigator.share)navigator.share({text:t}).catch(()=>{});else if(navigator.clipboard)navigator.clipboard.writeText(t)},
@@ -1889,7 +1897,7 @@ function ckCard(){
  const c=ckSel?((S.cktm||{})[ckSel]||{}):{};
  const ph=ckSel?S.pharm.find(x=>x.n==ckSel):null;
  return `<div class="c hoso-card"><span class="ord-chip">Thỏa thuận CKTM · PDF</span><b>Thỏa thuận chiết khấu thương mại (CKTM)</b><small>Chọn nhà, nhập bên mua, xuất PDF.</small>
- ${ckSel?`<div class="hoso-house"><b>${esc(ckSel)}</b><small>${ph&&ph.hc?esc(ph.hc)+' · ':''}${ph&&ph.pm?'ID '+esc(ph.pm)+' · ':''}ĐKKD ${(S.ctv&&S.ctv[ckSel]&&S.ctv[ckSel].imgs&&S.ctv[ckSel].imgs.dkkd)?'✓':'chưa có'} · GPP ${(S.ctv&&S.ctv[ckSel]&&S.ctv[ckSel].imgs&&S.ctv[ckSel].imgs.gpp)?'✓':'chưa có'}</small></div>`:''}
+ ${ckSel?`<div class="hoso-house"><b>${esc(ckSel)}</b><small>${ph&&ph.hc?esc(ph.hc)+' · ':''}${ph&&ph.pm?'ID '+esc(ph.pm)+' · ':''}ĐKKD ${ctvImgHas((S.ctv||{})[ckSel],'dkkd')?'✓':'chưa có'} · GPP ${ctvImgHas((S.ctv||{})[ckSel],'gpp')?'✓':'chưa có'}</small></div>`:''}
  <label>Cấp chiết khấu</label><div class="ck-lv-row">${['S','A','B','C'].map(l=>`<button type="button" class="lf-chip${ckLv===l?' on':''}" data-cklv="${l}">Cấp ${l}</button>`).join('')}</div><small id="cklv_info">${ckLvTxt(ckLv)}</small>
  <label>Địa chỉ</label><input id="cka" class="ck" data-f="a" value="${esc(c.a||(ph?ph.a||'':''))}" placeholder="Địa chỉ nhà thuốc">
  <div class="ck-grid"><div><label>Điện thoại</label><input id="ckt" class="ck" data-f="tel" value="${esc(c.tel||'')}" placeholder="VD: 0909 036 098" inputmode="tel"></div><div><label>Mã số thuế</label><input id="ckm" class="ck" data-f="mst" value="${esc(c.mst||'')}" placeholder="Mã số thuế của nhà thuốc"></div><div><label>Người đại diện</label><input id="ckr" class="ck" data-f="rep" value="${esc(c.rep||'')}" placeholder="Tên dược sĩ đại diện"></div></div><div class="ck-no-date"><div><label>Số thỏa thuận</label><input id="ckno" value="${esc(S.ckNo||'')}" placeholder="Để trống đánh tay"></div><div><label>Ngày ký</label><input type="date" id="ckd" value="${ckDt||td()}"></div></div>
@@ -1996,7 +2004,7 @@ function ctvGroups(c,ph){
  return fold(CTVG[0][0],CTVG[0][1],CTVG[0][2],1)+fold(CTVG[1][0],CTVG[1][1],CTVG[1][2],0)+ctvImgs(c)+fold(CTVG[2][0],CTVG[2][1],CTVG[2][2],0)
  +`<details class="ctv-fold"><summary><span class="ctv-fold-t">5 · Bổ sung</span><span class="ctv-count">${cnt(CTVG2)}</span></summary><small>Tự điền theo người nhận/địa chỉ trên, sửa riêng được.</small>${ctvGroupFields(c,ph,CTVG2)}</details>`;
 }
-function ctvProgress(c,yr){yr=+yr||ctvYr;c=c||{};const auto={chu:c.ctv,cccdchu:c.cccd,ngaycccdchu:c.ngaycccd,noicccdchu:c.noicccd,vneid:c.addr,sign:ctvDateDef('sign'),from:ctvDateDef('from'),to:ctvDateDef('to')};const fields=CTVF.filter(([k])=>k!='mst'&&!(k=='madau'&&yr>=2026));const miss=fields.filter(([k])=>!c[k]&&!auto[k]).map(([,t])=>t);if(!ctvLvFor(c,yr))miss.unshift('Cấp cộng tác viên '+yr);const imgs=c.imgs||{};CTVIMG.forEach(([k,t])=>{if(!imgs[k])miss.push('Ảnh '+t)});const total=fields.length+1+CTVIMG.length;return{miss,total,done:total-miss.length,pct:Math.round((total-miss.length)/total*100),fields,auto}}
+function ctvProgress(c,yr){yr=+yr||ctvYr;c=c||{};const auto={chu:c.ctv,cccdchu:c.cccd,ngaycccdchu:c.ngaycccd,noicccdchu:c.noicccd,vneid:c.addr,sign:ctvDateDef('sign'),from:ctvDateDef('from'),to:ctvDateDef('to')};const fields=CTVF.filter(([k])=>k!='mst'&&!(k=='madau'&&yr>=2026));const miss=fields.filter(([k])=>!c[k]&&!auto[k]).map(([,t])=>t);if(!ctvLvFor(c,yr))miss.unshift('Cấp cộng tác viên '+yr);CTVIMG.forEach(([k,t])=>{if(!ctvImgHas(c,k))miss.push('Ảnh '+t)});const total=fields.length+1+CTVIMG.length;return{miss,total,done:total-miss.length,pct:Math.round((total-miss.length)/total*100),fields,auto}}
 function ctvMissing(c,yr){return ctvProgress(c,yr).miss}
 const CTVMISSSHORT={'Số thứ tự (STT)':'STT','ID nhà thuốc':'ID','Tên người nhận phí (Cộng Tác Viên)':'Người nhận','Địa chỉ nhà thuốc':'Địa chỉ','Điện thoại':'SĐT','Số CCCD người nhận phí':'CCCD','Số tài khoản':'Tài khoản','Ngân hàng':'Ngân hàng','Chi nhánh':'Chi nhánh','Ngày ký thỏa thuận':'Ngày ký','Từ ngày':'Từ ngày','Đến ngày':'Đến ngày','Mã đầu (cho biên bản thanh lý)':'Mã đầu','Địa chỉ VNEID người nhận phí':'VNEID','Tên chủ nhà thuốc trên ĐKKD':'Chủ nhà thuốc','Số ĐKKD':'Số ĐKKD','Nơi cấp ĐKKD':'Nơi cấp ĐKKD','Ngày cấp ĐKKD':'Ngày ĐKKD','Ngày cấp CCCD người nhận phí':'Ngày CCCD','Nơi cấp CCCD người nhận phí':'Nơi cấp CCCD','Số CCCD chủ nhà thuốc':'CCCD chủ','Ngày cấp CCCD chủ nhà thuốc':'Ngày CCCD chủ','Nơi cấp CCCD chủ nhà thuốc':'Nơi cấp CCCD chủ'};
 function ctvMissShort(miss){return miss.map(x=>CTVMISSSHORT[x]||x.replace(/^Cấp cộng tác viên.*/,'Cấp').replace(/^Ảnh /,'Ảnh '))}
@@ -2058,9 +2066,9 @@ function safeFileName(x){let t=String(x||'').normalize('NFC').replace(/[<>:"/\\|
  if(t.length>120)t=t.slice(0,120).replace(/[. ]+$/,'');
  return t||'ho-so'}
 function ctvFolder(d){return 'HoSoCTV/'+safeFileName((d.stt?d.stt+' - ':'')+(d.pid?d.pid+' - ':'')+d.n)}
-function ctvImgs(c){const imgs=c.imgs||{},done=CTVIMG.filter(([k])=>imgs[k]).length;
- return `<details class="ctv-fold"><summary><span class="ctv-fold-t">3 · Ảnh hồ sơ</span><span class="ctv-count">${done}/${CTVIMG.length} ảnh</span></summary><small>Thêm ảnh CCCD/GPP/số tài khoản là tự quét trên máy, xác nhận mới điền · không đọc được vẫn lưu ảnh, nhập tay</small>
- <div class="ctv-thumbs">${CTVIMG.map(([k,t])=>`<div class="ctv-thumb">${imgs[k]?`<img data-ctvthumb="${k}" data-ctvview="${k}" alt="${esc(t)}">`:`<div class="noimg">＋</div>`}<b>${imgs[k]?'✓ ':''}${t}</b><small id="ctvimg_${k}">${imgs[k]?'Đã lưu: '+esc(imgs[k]):'Chưa có ảnh'}</small><button type="button" data-ctvimg="${k}">${imgs[k]?'Thay ảnh':'Thêm ảnh'}</button></div>`).join('')}</div>
+function ctvImgs(c){const done=CTVIMG.filter(([k])=>ctvImgHas(c,k)).length;
+ return `<details class="ctv-fold" id="ctvimgfold"><summary><span class="ctv-fold-t">3 · Ảnh hồ sơ</span><span class="ctv-count" id="ctvimgcount">${done}/${CTVIMG.length} ảnh</span></summary><small>Thêm ảnh CCCD/GPP/số tài khoản là tự quét trên máy, xác nhận mới điền · bấm ảnh để xem lớn</small>
+ <div class="ctv-thumbs">${CTVIMG.map(([k,t])=>{const has=ctvImgHas(c,k),fn=ctvImgName(c,k);return `<div class="ctv-thumb">${has?`<img data-ctvthumb="${k}" data-ctvview="${k}" alt="${esc(t)}" onclick="event.stopPropagation();ctvImgView('${k}')">`:`<div class="noimg">＋</div>`}<b>${has?'✓ ':''}${t}</b><small id="ctvimg_${k}">${has?'Đã lưu: '+esc(fn||t):'Chưa có ảnh'}</small><button type="button" data-ctvimg="${k}" onclick="event.stopPropagation();ctvImgPick('${k}')">${has?'Thay ảnh':'Thêm ảnh'}</button></div>`}).join('')}</div>
  <input type="file" id="ctvimg" accept="image/*" class="f-hid"></details>`}
 
 function imgDb(){return new Promise((res,rej)=>{const r=indexedDB.open('don-nha-thuoc-test-img',1);r.onupgradeneeded=()=>r.result.createObjectStore('imgs');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
@@ -2070,10 +2078,28 @@ async function imgGet(key){const db=await imgDb();return new Promise((res,rej)=>
    (native phuc vu nhu anh ChupHinh), khong IndexedDB Blob, khong fetch B2 tu WebView.
    Laptop/TEST luu dataURL chuoi trong IndexedDB (Blob khong ben tren WebView). */
 const ctvIsPhone=()=>location.hostname==='appassets.androidplatform.net';
-function ctvImgKey(n,slot){const c=(S.ctv||{})[n]||{},fn=(c.imgs||{})[slot];if(!fn)return'';return ctvFolder(Object.assign({n},c))+'/'+fn}
+/* Metadata anh ben sau upload: imgs[slot]=ten file (tuong thich cu),
+   imgsMeta[slot]={fileName,fileId,thumbnailUrl,fullUrl,at}. Dem anh theo ca hai. */
+function ctvImgMeta(c,slot){c=c||{};const raw=(c.imgs||{})[slot],m=(c.imgsMeta||{})[slot]||{};
+ const fileName=(typeof raw==='string'?raw:(raw&&raw.fileName)||m.fileName||'');
+ return{fileName,fileId:m.fileId||(raw&&raw.fileId)||'',thumbnailUrl:m.thumbnailUrl||(raw&&raw.thumbnailUrl)||'',fullUrl:m.fullUrl||(raw&&raw.fullUrl)||'',at:m.at||(c.imgsAt||{})[slot]||0}}
+function ctvImgHas(c,slot){const m=ctvImgMeta(c,slot);return !!(m.fileName||m.fileId||m.thumbnailUrl||m.fullUrl)}
+function ctvImgName(c,slot){return ctvImgMeta(c,slot).fileName}
+function ctvDriveId(u){const t=String(u||'');let m=t.match(/drive\.google\.com\/file\/d\/([\w-]+)/)||t.match(/[?&]id=([\w-]+)/);return m?m[1]:''}
+function ctvDirectUrl(u,big){const t=String(u||'');if(!t)return'';const id=ctvDriveId(t);
+ if(id&&/drive\.google\.com/.test(t))return 'https://drive.google.com/thumbnail?id='+id+'&sz=w'+(big?2000:1000);
+ return t}
+function ctvImgKey(n,slot){const c=(S.ctv||{})[n]||{},fn=ctvImgName(c,slot);if(!fn)return'';return ctvFolder(Object.assign({n},c))+'/'+fn}
 function ctvImgUrl(n,slot){const key=ctvImgKey(n,slot);if(!key||!ctvIsPhone())return'';const c=(S.ctv||{})[n]||{},v=(c.imgsAt||{})[slot];return 'https://yc.local/'+key.split('/').map(encodeURIComponent).join('/')+(v?'?v='+v:'')}
+/* URL server hien truc tiep: full/thumbnail trong metadata (Drive da doi dang thumbnail),
+   dien thoai dung yc.local doc file Documents. */
+function ctvImgServerUrl(n,slot,big){const c=(S.ctv||{})[n]||{},m=ctvImgMeta(c,slot);
+ const u=ctvDirectUrl(big?(m.fullUrl||m.thumbnailUrl):(m.thumbnailUrl||m.fullUrl),big);
+ if(u&&!/^https:\/\/yc\.local\//.test(u))return u;
+ return ctvImgUrl(n,slot)}
+const ctvLocalPrev={}; /* preview cuc bo giu toi khi URL server onLoad */
 async function ctvImgBlob(n,slot){
- const url=ctvImgUrl(n,slot);
+ const url=ctvImgServerUrl(n,slot,1);
  if(url){try{const r=await fetch(url);if(r.ok){const b=await r.blob();if(b.size)return b}}catch(e){}}
  try{const v=await imgGet(n+'|'+slot);if(!v)return null;
   if(typeof v==='string')return await (await fetch(v)).blob();
@@ -2081,20 +2107,51 @@ async function ctvImgBlob(n,slot){
  return null}
 let ctvB2Tried='';
 async function ctvThumbs(){const n=ctvSel||($('#ctvn')&&$('#ctvn').value.trim())||'';if(!n)return;
- for(const el of document.querySelectorAll('[data-ctvthumb]')){const slot=el.dataset.ctvthumb;
-  const fail=()=>{if(el.isConnected)el.outerHTML='<div class="noimg" data-ctvview="'+slot+'">✓</div>';
+ for(const el of document.querySelectorAll('[data-ctvthumb]')){const slot=el.dataset.ctvthumb,prev=ctvLocalPrev[n+'|'+slot];
+  const fail=()=>{if(!el.isConnected||el.src&&el.complete&&el.naturalWidth)return;
+   if(prev){el.src=prev;return}
+   el.alt='Đã lưu, đang chờ tải ảnh';el.title='Đã lưu ảnh, bấm để xem'; /* giu the img de tai lai sau B2 */
    if(ctvIsPhone()&&b2Key&&b2Key.id&&b2Key.key&&ctvB2Tried!==n){ctvB2Tried=n;toast('Đang tải ảnh hồ sơ từ kho về máy…');b2Run('down')}};
-  const url=ctvImgUrl(n,slot);
-  if(url){el.onerror=fail;el.src=url;continue}
-  try{const blob=await ctvImgBlob(n,slot);
-   if(blob){if(el._u)URL.revokeObjectURL(el._u);el._u=URL.createObjectURL(blob);el.src=el._u}else fail()}catch(e){fail()}}}
-async function ctvImgView(slot){const n=ctvSel||($('#ctvn').value||'').trim();try{const blob=await ctvImgBlob(n,slot);
- if(!blob)return toast('Chưa có file ảnh trên máy, bấm Thay ảnh hoặc tải từ kho B2');
- const url=URL.createObjectURL(blob),ov=document.createElement('div');
- ov.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.88);z-index:99;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:calc(var(--sat,40px) + 16px) 16px 16px';
- ov.innerHTML='<img src="'+url+'" style="max-width:100%;max-height:82vh;border-radius:10px"><button type="button" style="min-width:140px">Đóng</button>';
- ov.onclick=()=>{URL.revokeObjectURL(url);ov.remove()};document.body.appendChild(ov);
-}catch(e){toast('Không mở được ảnh')}}
+  const url=ctvImgServerUrl(n,slot,0);
+  if(prev)el.src=prev; /* hien ngay, chi thay khi server tai xong */
+  if(url){const probe=new Image();probe.onload=()=>{if(el.isConnected){el.src=url;if(prev){delete ctvLocalPrev[n+'|'+slot];if(prev.startsWith('blob:'))URL.revokeObjectURL(prev)}}};
+   probe.onerror=async()=>{if(prev)return;try{const blob=await ctvImgBlob(n,slot);
+     if(blob&&el.isConnected){if(el._u)URL.revokeObjectURL(el._u);el._u=URL.createObjectURL(blob);el.src=el._u}else fail()}catch(e){fail()}};
+   probe.src=url;continue}
+  if(prev)continue;
+  try{const v=await imgGet(n+'|'+slot);
+   if(v&&el.isConnected)el.src=typeof v==='string'?v:URL.createObjectURL(v);else fail()}catch(e){fail()}}}
+function ctvImgPick(slot){if(!($('#ctvn')&&$('#ctvn').value.trim()))return toast('Chọn nhà thuốc trước đã');
+ ctvImgSlot=slot;const f=$('#ctvimg');if(f)f.click()}
+async function ctvImgSrc(n,slot){const c=(S.ctv||{})[n]||{},m=ctvImgMeta(c,slot);
+ const u=ctvImgServerUrl(n,slot,1);if(u)return u;
+ if(ctvLocalPrev[n+'|'+slot])return ctvLocalPrev[n+'|'+slot];
+ const blob=await ctvImgBlob(n,slot);return blob?URL.createObjectURL(blob):''}
+async function ctvImgView(slot){const n=ctvSel||(($('#ctvn')||{}).value||'').trim(),c=(S.ctv||{})[n]||{};
+ const slots=CTVIMG.filter(([k])=>ctvImgHas(c,k));if(!slots.length)return toast('Chưa có ảnh hồ sơ');
+ let idx=Math.max(0,slots.findIndex(([k])=>k===slot)),zoom=0;
+ document.querySelectorAll('.ctv-lb').forEach(x=>x.remove());
+ const ov=document.createElement('div');ov.className='ctv-lb';ov.setAttribute('role','dialog');ov.setAttribute('aria-label','Xem ảnh hồ sơ');
+ ov.innerHTML='<div class="ctv-lb-hd"><b></b><span></span><button type="button" class="ctv-lb-x" aria-label="Đóng">×</button></div>'
+  +'<div class="ctv-lb-body"><img alt=""></div>'
+  +'<div class="ctv-lb-ft"><button type="button" data-lb="prev">‹ Trước</button><button type="button" data-lb="zoom">Phóng to</button><button type="button" data-lb="next">Sau ›</button><button type="button" data-lb="close">Đóng</button></div>';
+ document.body.appendChild(ov);
+ const img=ov.querySelector('img'),body=ov.querySelector('.ctv-lb-body'),title=ov.querySelector('.ctv-lb-hd b'),cnt=ov.querySelector('.ctv-lb-hd span');
+ const close=()=>{document.removeEventListener('keydown',onKey,true);ov.remove()};
+ const show=async()=>{const[k,t]=slots[idx];title.textContent=t;cnt.textContent=(idx+1)+'/'+slots.length;img.alt=t;
+  body.classList.toggle('zoom',!!zoom);ov.querySelector('[data-lb="zoom"]').textContent=zoom?'Thu nhỏ':'Phóng to';
+  const src=await ctvImgSrc(n,k);if(!ov.isConnected)return;
+  if(src){img.onerror=async()=>{const b=await ctvImgBlob(n,k);if(b)img.src=URL.createObjectURL(b);else toast('Chưa tải được ảnh, bấm Thay ảnh hoặc tải từ kho')};img.src=src}
+  else toast('Chưa có file ảnh trên máy, bấm Thay ảnh hoặc tải từ kho B2')};
+ const step=d=>{idx=(idx+d+slots.length)%slots.length;zoom=0;show()};
+ const onKey=e=>{if(e.key==='Escape'){e.preventDefault();close()}else if(e.key==='ArrowLeft')step(-1);else if(e.key==='ArrowRight')step(1)};
+ document.addEventListener('keydown',onKey,true);
+ ov.addEventListener('click',e=>{e.stopPropagation();
+  if(e.target===ov||e.target===body)return close();
+  const b=e.target.closest('[data-lb],.ctv-lb-x');if(b){const a=b.dataset.lb;
+   if(a==='prev')step(-1);else if(a==='next')step(1);else if(a==='zoom'){zoom=zoom?0:1;show()}else close();return}
+  if(e.target===img){zoom=zoom?0:1;show()}});
+ show()}
 async function ctvImgCompress(file){
  if(file.size<150*1024&&/jpe?g$/i.test(file.type))return file;
  const bmp=await createImageBitmap(file);
@@ -2121,9 +2178,19 @@ async function ctvImgSave(file){
   const buf=await small.arrayBuffer();
   await DL.save({filename,data:new Uint8Array(buf),mimeType:'image/jpeg',folder:ctvFolder(d),share:false});
   try{await imgPut(n+'|'+ctvImgSlot,'data:image/jpeg;base64,'+abToBase64(new Uint8Array(buf)))}catch(e){}
-  S.ctv[n].imgs=S.ctv[n].imgs||{};S.ctv[n].imgs[ctvImgSlot]=filename;S.ctv[n].imgsAt=S.ctv[n].imgsAt||{};S.ctv[n].imgsAt[ctvImgSlot]=Date.now();save();
+  const _at=Date.now(),_key=ctvFolder(d)+'/'+filename;
+  S.ctv[n].imgs=S.ctv[n].imgs||{};S.ctv[n].imgs[ctvImgSlot]=filename;
+  S.ctv[n].imgsAt=S.ctv[n].imgsAt||{};S.ctv[n].imgsAt[ctvImgSlot]=_at;
+  S.ctv[n].imgsMeta=S.ctv[n].imgsMeta||{};
+  S.ctv[n].imgsMeta[ctvImgSlot]={fileName:filename,fileId:_key,thumbnailUrl:ctvIsPhone()?'https://yc.local/'+_key.split('/').map(encodeURIComponent).join('/')+'?v='+_at:'',fullUrl:ctvIsPhone()?'https://yc.local/'+_key.split('/').map(encodeURIComponent).join('/')+'?v='+_at:'',at:_at};
+  ctvLocalPrev[n+'|'+ctvImgSlot]='data:image/jpeg;base64,'+abToBase64(new Uint8Array(buf));
+  save();
+  const _cnt=document.getElementById('ctvimgcount');if(_cnt)_cnt.textContent=CTVIMG.filter(([k])=>ctvImgHas(S.ctv[n],k)).length+'/'+CTVIMG.length+' ảnh';
   const el=$('#ctvimg_'+ctvImgSlot);if(el)el.textContent='Đã lưu: '+filename;
-  const btn=document.querySelector('[data-ctvimg="'+ctvImgSlot+'"]');if(btn){btn.textContent='Thay ảnh';const card=btn.parentElement,b=card.querySelector('b');if(b)b.textContent='✓ '+slot[1];let im=card.querySelector('img');if(!im){im=document.createElement('img');im.dataset.ctvthumb=ctvImgSlot;im.dataset.ctvview=ctvImgSlot;im.alt=slot[1];const no=card.querySelector('.noimg');if(no)no.replaceWith(im);else card.prepend(im)}im.onerror=null;const _u=ctvImgUrl(n,ctvImgSlot);if(_u)im.src=_u;else{if(im._u)URL.revokeObjectURL(im._u);im._u=URL.createObjectURL(small);im.src=im._u}}
+  const btn=document.querySelector('[data-ctvimg="'+ctvImgSlot+'"]');if(btn){btn.textContent='Thay ảnh';btn.setAttribute('onclick',"event.stopPropagation();ctvImgPick('"+ctvImgSlot+"')");const card=btn.parentElement,b=card.querySelector('b');if(b)b.textContent='✓ '+slot[1];let im=card.querySelector('img');if(!im){im=document.createElement('img');im.dataset.ctvthumb=ctvImgSlot;im.dataset.ctvview=ctvImgSlot;im.alt=slot[1];const no=card.querySelector('.noimg');if(no)no.replaceWith(im);else card.prepend(im)}im.setAttribute('onclick',"event.stopPropagation();ctvImgView('"+ctvImgSlot+"')");
+   im.src=ctvLocalPrev[n+'|'+ctvImgSlot]; /* giu preview toi khi server onLoad */
+   const _u=ctvImgServerUrl(n,ctvImgSlot,0);
+   if(_u){const _p=new Image();_p.onload=()=>{im.src=_u;delete ctvLocalPrev[n+'|'+ctvImgSlot]};_p.onerror=()=>{};_p.src=_u}}
   toast('Đã lưu ảnh '+(small.size/1024).toFixed(0)+'KB');if(b2Key&&b2Key.id&&b2Key.key)b2Run('one',ctvFolder(d)+'/'+filename);ocrFromImg(file,_slot,_house);
  }catch(e){toast('Không lưu được ảnh, thử lại sau')}
 }
@@ -4560,7 +4627,7 @@ document.addEventListener('click',e=>{if(e.target.id==='mpk'||e.target.closest('
    else if(k==='lv')el=document.getElementById('ctvLvGrid');
    else el=document.querySelector('.ctvf[data-f="'+k+'"]');
    if(el){const det=el.closest('details');if(det)det.open=true;el.scrollIntoView({block:'center',behavior:'smooth'});setTimeout(()=>{try{el.focus({preventScroll:true})}catch(e){}},350)}}
-  else if(d.ctvdone){const c=ctvRec();c.hosoDone=c.hosoDone?0:1;save();vO()}else if(d.mstauto){const c=ctvRec();c.mstManual=0;ctvMstSync();ctvSave();vO()}else if(d.ctvview)ctvImgView(d.ctvview);else if(d.ctvimg){if(!($('#ctvn')&&$('#ctvn').value.trim()))toast('Chọn nhà thuốc trước đã');else{ctvImgSlot=d.ctvimg;const f=$('#ctvimg');if(f)f.click()}}else if(d.ctvpdf)ctvPdf();else if(d.ctvbatch)ctvBatch();else if(d.ctvmerged)ctvMerged();else if(d.ctvsum)ctvSummary();else if(d.ctvzip)ctvZipHouse();else if(d.ctvimp)ctvPaste();else if(d.ctvhk){const f=$('#ctvhks');if(f)f.click()}else if(d.ctvflt!=null){ctvFlt=d.ctvflt;vO()}else if(d.ctvsel!=null){const recs=Object.entries(S.ctv||{}).sort((a,b)=>(+a[1].stt||999)-(+b[1].stt||999));ctvSel=ckSel=recs[+d.ctvsel][0];ctvLv=ctvLvFor(recs[+d.ctvsel][1],ctvYr);vO()}else if(d.ctvxl)ctvExcel();else if(d.bk)expJson();else if(d.uppop==='later'){apkPopClose()}else if(d.uppop==='main'){doApkUp();apkPopPaint()}else if(d.apkgo){apkPopOpen()}else if(d.apk==='srvchk')chkServer(1,1);else if(d.apk==='srvup')doApkUp();else if(d.cp){for(let m=pmn+1;m<=12;m++)S.prices[m]=Object.assign({},S.prices[pmn]);save();toast('Đã chép giá sang các tháng sau')}else if(d.x){if(rst){S=defaultS();save();rst=0}else rst=1;vD()}});
+  else if(d.ctvdone){const c=ctvRec();c.hosoDone=c.hosoDone?0:1;save();vO()}else if(d.mstauto){const c=ctvRec();c.mstManual=0;ctvMstSync();ctvSave();vO()}else if(d.ctvimg){e.stopPropagation();ctvImgPick(d.ctvimg)}else if(d.ctvview)ctvImgView(d.ctvview);else if(0){if(!($('#ctvn')&&$('#ctvn').value.trim()))toast('Chọn nhà thuốc trước đã');else{ctvImgSlot=d.ctvimg;const f=$('#ctvimg');if(f)f.click()}}else if(d.ctvpdf)ctvPdf();else if(d.ctvbatch)ctvBatch();else if(d.ctvmerged)ctvMerged();else if(d.ctvsum)ctvSummary();else if(d.ctvzip)ctvZipHouse();else if(d.ctvimp)ctvPaste();else if(d.ctvhk){const f=$('#ctvhks');if(f)f.click()}else if(d.ctvflt!=null){ctvFlt=d.ctvflt;vO()}else if(d.ctvsel!=null){const recs=Object.entries(S.ctv||{}).sort((a,b)=>(+a[1].stt||999)-(+b[1].stt||999));ctvSel=ckSel=recs[+d.ctvsel][0];ctvLv=ctvLvFor(recs[+d.ctvsel][1],ctvYr);vO()}else if(d.ctvxl)ctvExcel();else if(d.bk)expJson();else if(d.uppop==='later'){apkPopClose()}else if(d.uppop==='main'){doApkUp();apkPopPaint()}else if(d.apkgo){apkPopOpen()}else if(d.apk==='srvchk')chkServer(1,1);else if(d.apk==='srvup')doApkUp();else if(d.cp){for(let m=pmn+1;m<=12;m++)S.prices[m]=Object.assign({},S.prices[pmn]);save();toast('Đã chép giá sang các tháng sau')}else if(d.x){if(rst){S=defaultS();save();rst=0}else rst=1;vD()}});
 /* Giu nut +/- de tang/giam nhanh: sau 450ms thi lap lai moi 90ms */
 let qtyHoldT=null,qtyHoldI=null;
 document.addEventListener('pointerdown',e=>{
