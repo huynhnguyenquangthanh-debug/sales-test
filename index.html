@@ -1200,7 +1200,7 @@ body.kb .order-foot,body.pq-open .order-foot{bottom:10px}
  const dl=(name,blob)=>{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},800)};
  window.AndroidBridge={
   isSystemDark:()=>matchMedia('(prefers-color-scheme:dark)').matches,
-  getAppVersion:()=>'TEST v3.72',
+  getAppVersion:()=>'{"name":"1.274","code":275}',
   setTheme:()=>{},ensureNoMedia:()=>{},consumePhotoTicks:()=>'[]',
   openUrl:u=>window.open(u,'_blank'),
   shareText:t=>{if(navigator.share)navigator.share({text:t}).catch(()=>{});else if(navigator.clipboard)navigator.clipboard.writeText(t)},
